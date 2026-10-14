@@ -1,307 +1,132 @@
-# How we work on GitHub (team guide)
+# Team guide: GitHub without the scary parts
 
-This guide gets you from zero to your first merged pull request. You don't need to know Git already. Follow the steps in order the first time; after that, section 3 is all you need day to day.
+You don't need to know Git or use a terminal. We'll use **GitHub Desktop**, a free app where everything is a button. If anything here doesn't look like your screen, message Hegel. Asking is always faster than guessing.
 
-If you get stuck anywhere, message Hegel. Getting stuck is normal, staying stuck is optional.
-
----
-
-## 1. The big picture in 60 seconds
-
-Think of the repo like a shared Google Doc with a strict editor:
-
-- **`main`** is the official version of the project. Nobody types directly into it.
-- A **branch** is your own private copy where you work on one task without touching anyone else's work.
-- A **commit** is a saved checkpoint inside your branch, with a short note of what you did.
-- A **pull request (PR)** is you saying: "my branch is ready, please review it and add it to `main`."
-- A **review** is a teammate reading your changes and approving them (or asking for small fixes).
-- A **merge** is the moment your work becomes part of `main`.
-
-So every task follows the same loop:
-
-```
-main → your branch → commits → push → pull request → review → merge → back to main
-```
-
-### How our app pieces connect
-
-```
-Browser (HTML/CSS/JS)  --fetch JSON-->  Express API (Node.js)  --SQL-->  SQLite file (app.db)
-   Gena, Dennis UI         <--JSON--      Hegel, Dennis, Cristian   <--rows--
-```
-
-Example: the Add Expense form sends `{ "amount": "4.75", "category": "Food", "date": "2026-10-20" }` to `POST /api/expenses`. The server validates it, saves `475` cents in SQLite, and answers `201` with the new row. The exact request and response for every endpoint is in the README, under "API contract". If you change one, update the README in the same PR.
+Want more detail, or prefer the terminal? See [docs/github-guide-detailed.md](docs/github-guide-detailed.md). If you use an AI assistant (ChatGPT, Claude...), you can paste that guide into it and ask it to walk you through any step.
 
 ---
 
-## 2. One-time setup (about 20 minutes)
+## 1. The idea (2 minutes)
 
-### 2.1 Install the tools
-1. **Git**: https://git-scm.com/downloads (Mac users can also run `xcode-select --install`).
-2. **Node.js LTS**: https://nodejs.org (choose the LTS version).
-3. **VS Code**: https://code.visualstudio.com
+Think of our project like a shared document with one rule: nobody edits the official version directly.
 
-Check they work. Open a terminal (Mac: Terminal; Windows: Git Bash) and run:
-
-```bash
-git --version
-node --version
-npm --version
-```
-
-Each one should print a version number.
-
-### 2.2 Tell Git who you are
-Use the same email as your GitHub account:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-git config --global init.defaultBranch main
-git config --global pull.rebase false
-```
-
-### 2.3 Accept the repo invite
-Check your email for the GitHub invitation to `hegel24horas/roundup-savings-tracker` and click **Accept**. The repo is private, so the link gives a 404 until you accept.
-
-### 2.4 Clone the repo to your computer
-
-```bash
-cd ~/Documents            # or any folder you like
-git clone https://github.com/hegel24horas/roundup-savings-tracker.git
-cd roundup-savings-tracker
-code .                    # opens the project in VS Code
-```
-
-The first time you push, Git will ask you to sign in to GitHub. A browser window opens: sign in and authorize. That's it. (GitHub no longer accepts your account password in the terminal, so always use the browser sign-in.)
-
-### 2.5 Install the project (once the code exists)
-
-```bash
-npm install
-npm start
-```
-
-Then open http://localhost:3000. `npm install` creates a `node_modules` folder; it is ignored on purpose, never commit it.
-
----
-
-## 3. The daily loop (this is the part you'll repeat)
-
-### Step 1. Start from a fresh `main`
-Always do this before starting a new task, so you're building on everyone's latest work:
-
-```bash
-git switch main
-git pull
-```
-
-### Step 2. Create a branch for your task
-Name it after the GitHub Issue number and a few words:
-
-```bash
-git switch -c feature/3-post-expense
-```
-
-Patterns we use: `feature/<issue>-<short-name>`, `fix/<issue>-<short-name>`, `docs/<short-name>`.
-
-### Step 3. Work and save checkpoints
-Edit code in VS Code. When something small works, commit it:
-
-```bash
-git status                 # see what changed
-git add .                  # stage all changes (or: git add path/to/file)
-git commit -m "Validate amount has at most two decimals"
-```
-
-Good commit messages say **what changed**, in a few words, starting with a verb: "Add expense list empty state", "Fix rounding for exact dollar amounts". Avoid "stuff", "changes", "final final".
-
-Commit often. Small commits are easier to review and easier to undo.
-
-### Step 4. Push your branch to GitHub
-
-```bash
-git push -u origin feature/3-post-expense
-```
-
-(`-u` is only needed the first time for that branch; after that, just `git push`.)
-
-### Step 5. Open a pull request
-1. Go to the repo on github.com. You'll see a yellow banner: **"Compare & pull request"**. Click it.
-2. Base: `main`. Compare: your branch.
-3. Title: what it does, e.g. "POST /api/expenses with validation".
-4. Description, use this template:
-
-```
-Closes #3
-
-What this does:
-- ...
-
-How to test:
-1. npm start
-2. ...
-3. Expected: ...
-
-Screenshots (if UI):
-```
-
-`Closes #3` links the PR to the issue and closes it automatically on merge.
-
-5. On the right, under **Reviewers**, pick your assigned reviewer (see the README table). Click **Create pull request**.
-
-### Step 6. Respond to the review
-If your reviewer asks for changes, fix them **on the same branch**, then:
-
-```bash
-git add .
-git commit -m "Address review: return 404 for missing id"
-git push
-```
-
-The PR updates automatically. No need to open a new one.
-
-### Step 7. Merge and clean up
-Once approved, click **Merge pull request** → **Confirm merge** → **Delete branch** on GitHub. Then on your computer:
-
-```bash
-git switch main
-git pull
-git branch -d feature/3-post-expense
-```
-
-Done. Pick your next issue and go back to Step 1.
-
----
-
-## 4. How to review a teammate's PR
-
-Reviewing is real work and it counts as your contribution. Aim to review within 24 hours.
-
-1. Open the PR → **Files changed** tab.
-2. Read the changes. Hover a line and click **+** to leave a comment on it.
-3. If it's UI or an endpoint, try it locally:
-   ```bash
-   git fetch
-   git switch feature/3-post-expense
-   npm install
-   npm start
-   ```
-   Follow the "How to test" steps in the PR. When done: `git switch main`.
-4. Click **Review changes** (top right) and choose:
-   - **Approve**: it works and makes sense.
-   - **Request changes**: something is broken or missing. Say exactly what.
-   - **Comment**: questions or small suggestions.
-
-What to look for (quick checklist):
-- [ ] It does what the issue says, nothing extra.
-- [ ] Money is in integer cents, never floats.
-- [ ] Invalid input returns a clear 400 message; missing ids return 404.
-- [ ] Requests and responses match the API contract in the README.
-- [ ] No `node_modules`, `.env`, `app.db` or passwords in the files.
-
-Be kind and specific: "This returns 500 when amount is empty, can we return 400 with a message?" beats "this is wrong".
-
----
-
-## 5. Merge conflicts (don't panic)
-
-A conflict happens when two people changed the same lines. Git can't guess which version wins, so it asks you.
-
-When `git pull` or a PR says there's a conflict:
-
-1. Update your branch with the latest `main`:
-   ```bash
-   git switch main
-   git pull
-   git switch feature/3-post-expense
-   git merge main
-   ```
-2. VS Code highlights the conflicting files. In each one you'll see blocks like:
-   ```
-   <<<<<<< HEAD
-   your version
-   =======
-   the version from main
-   >>>>>>> main
-   ```
-   Click **Accept Current**, **Accept Incoming** or **Accept Both**, or edit by hand until it's correct. Remove the markers.
-3. Save, then:
-   ```bash
-   git add .
-   git commit -m "Merge main into feature/3-post-expense"
-   git push
-   ```
-
-If you're unsure which version is right, stop and ask the person who wrote the other change. We resolve conflicts together.
-
-How to avoid most conflicts: pull `main` often, keep branches short (1 to 3 days), and stick to the files of your own task.
-
----
-
-## 6. Team rules
-
-1. Never push directly to `main`. Everything goes through a pull request.
-2. Every PR gets at least one approval before merging. Anything touching the database or the API also needs Hegel's approval.
-3. One issue, one branch, one PR. Small is better.
-4. Never commit `node_modules/`, `.env`, the `.db` file, or any password or key.
-5. If you change an endpoint's request or response, update the API contract in the README in the same PR.
-6. Stuck for more than 30 minutes? Post in the group chat. Don't lose an evening alone.
-7. Sunday check-in: we look at the issue board. If it has no PR, it's not done.
-
----
-
-## 7. First practice PR (do this at our first meeting)
-
-Ten minutes, zero risk, and you'll have done the full loop once.
-
-```bash
-git switch main
-git pull
-git switch -c docs/add-yourname
-```
-
-Create a file `team/yourname.md` (for example `team/gena.md`) with:
-
-```
-# Your Name
-- Role in this project: ...
-- One thing I want to learn in this project: ...
-- Best way to reach me: ...
-```
-
-Then:
-
-```bash
-git add .
-git commit -m "Add Gena to team page"
-git push -u origin docs/add-yourname
-```
-
-Open the PR, assign your reviewer from the README table, get the approval, merge, delete the branch. Congratulations, you now know Git well enough for this whole project.
-
----
-
-## 8. Cheat sheet
-
-| I want to... | Command |
+| Word | What it really means |
 |---|---|
-| Get the latest `main` | `git switch main` then `git pull` |
-| Start a new task | `git switch -c feature/<issue>-<name>` |
-| See what changed | `git status` |
-| Save a checkpoint | `git add .` then `git commit -m "Message"` |
-| Send my branch to GitHub | `git push` (first time: `git push -u origin <branch>`) |
-| Check out a teammate's branch | `git fetch` then `git switch <branch>` |
-| Bring `main` into my branch | `git merge main` (while on my branch) |
-| Undo changes to a file I haven't committed | `git restore path/to/file` |
-| See recent commits | `git log --oneline -10` |
-| Which branch am I on? | `git branch` (the one with `*`) |
+| **main** | The official version of the project. |
+| **Branch** | Your own draft copy for one task. You can't break anything here. |
+| **Commit** | Saving your work, with a short note ("Add expense form"). |
+| **Push** | Uploading your saved work to GitHub. |
+| **Pull request** | Saying "my task is ready, can someone check it?" |
+| **Merge** | Your work gets added to the official version. |
+
+Every task follows the same path:
+
+```
+Get latest → New branch → Work → Commit → Push → Pull request → Approved → Merge
+```
 
 ---
 
-## 9. Repo admin notes (Hegel)
+## 2. Setup (once, about 15 minutes)
 
-- **Add collaborators:** Settings → Collaborators → Add people (each teammate and the instructor).
-- **Protect `main`:** Settings → Branches (or Rules) → add a rule for `main`: "Require a pull request before merging" and "Require approvals: 1". On a private repo this needs GitHub Pro, which is free with the GitHub Student Developer Pack (education.github.com/pack, verify with the UCF email).
-- **Issues:** one issue per task from the proposal's task table, each with an owner (Assignees) and a label (`frontend`, `backend`, `database`, `testing`, `optional`).
-- **Board:** Projects → New project → Board, columns To do / In progress / In review / Done, add all issues.
+1. **Accept the invite.** Check your email for the GitHub invitation and click **Accept**.
+2. **Install GitHub Desktop** from https://desktop.github.com and sign in with your GitHub account.
+3. **Install VS Code** (https://code.visualstudio.com), the app where we edit code.
+4. **Install Node.js LTS** (https://nodejs.org), which runs our app. Just click through the installer.
+5. **Get the project on your computer.** In GitHub Desktop: **File → Clone repository** → pick `roundup-savings-tracker` → **Clone**.
+
+That's it. You now have the project folder on your computer.
+
+---
+
+## 3. Every task: the same 6 steps
+
+**1. Get the latest version.**
+At the top, make sure **Current branch** says `main`. Click **Fetch origin**, then **Pull origin** if it appears.
+
+**2. Create your branch.**
+Click **Current branch → New branch**. Name it after your task, for example `feature/expense-form`. Click **Create branch**.
+
+**3. Do your work.**
+Click **Open in Visual Studio Code**. Edit files and save them as usual.
+
+**4. Save a checkpoint (commit).**
+Go back to GitHub Desktop. On the left you'll see the files you changed. At the bottom left, write a short note of what you did, like `Add amount field to expense form`, and click **Commit to feature/expense-form**.
+Do this every time a small piece works. Many small commits are better than one huge one.
+
+**5. Upload (push).**
+Click **Publish branch** the first time, then **Push origin** after each new commit.
+
+**6. Ask for a review (pull request).**
+Click **Create Pull Request**. Your browser opens. Write in a sentence or two what you did and how to try it. On the right, under **Reviewers**, pick your reviewer (see the README). Click **Create pull request**.
+
+When your reviewer approves, click **Merge pull request** and **Delete branch** on GitHub. Back in GitHub Desktop, switch to `main` and click **Pull origin**. Done, on to your next task.
+
+If the reviewer asks for changes: fix them on the same branch, commit, push. The pull request updates by itself.
+
+---
+
+## 4. Reviewing a teammate's work
+
+1. Open their pull request on github.com and click the **Files changed** tab.
+2. Green lines were added, red lines were removed. Read through it.
+3. Click **Review changes** (top right) and choose:
+   - **Approve** if it works and makes sense.
+   - **Request changes** if something is broken or missing, and say exactly what.
+
+Be kind and specific: "The Save button does nothing when the amount is empty, could it show a message?" Not sure if something is right? Approve what you understand and tag Hegel in a comment.
+
+---
+
+## 5. Four golden rules
+
+1. **Never work on `main`.** Always create a branch first (step 2).
+2. **Always start with Pull** (step 1), so you have everyone's latest work.
+3. **Commit small and often**, with a note that says what you did.
+4. **Stuck for 30 minutes? Post in the group chat.** Don't lose an evening alone.
+
+---
+
+## 6. Practice run (10 minutes, at our first meeting)
+
+Zero risk. We'll do it together so everyone does the full loop once.
+
+1. Follow steps 1 and 2 above. Name your branch `practice/yourname`.
+2. In VS Code, create a file inside a folder called `team`, named `yourname.md` (for example `team/gena.md`). Write:
+   ```
+   # Your Name
+   - My part of the project: ...
+   - One thing I want to learn: ...
+   ```
+3. Do steps 4, 5 and 6. Your reviewer approves, you merge.
+
+Congratulations, that's the whole workflow. Everything else in the project is the same 6 steps.
+
+---
+
+## 7. If something looks weird
+
+- **GitHub Desktop says there's a "conflict".** Don't try to fix it alone. Message Hegel and we'll fix it together on a quick call. It takes 5 minutes.
+- **You realize you edited files while on `main`.** Don't commit. Click **Current branch → New branch**, and GitHub Desktop will offer to bring your changes to the new branch. Choose that.
+- **You committed something by mistake.** Don't worry, nothing is lost in Git. Ask Hegel.
+
+---
+
+## Optional: terminal cheat sheet
+
+Only if you already like the terminal. Everything above can be done with these:
+
+| Step | Command |
+|---|---|
+| Get latest | `git switch main` then `git pull` |
+| New branch | `git switch -c feature/my-task` |
+| Commit | `git add .` then `git commit -m "What I did"` |
+| Push | `git push -u origin feature/my-task` |
+
+---
+
+## Admin notes (Hegel)
+
+- **Collaborators:** Settings → Collaborators → Add people (teammates and the instructor).
+- **Protect main:** Settings → Branches → rule for `main`: require a pull request and 1 approval. On a private repo this needs GitHub Pro, free with the GitHub Student Developer Pack (UCF email).
+- **Issues and board:** one issue per task from the proposal, with an assignee and a label; a Projects board with To do / In progress / In review / Done.
