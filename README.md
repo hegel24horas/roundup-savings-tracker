@@ -12,6 +12,10 @@ A personal expense tracker that rounds every purchase up to the next whole dolla
 4. Monthly dashboard: spent, round-up savings, total cash out, budget remaining
 5. Set the overall monthly budget and edit an expense; totals always computed from stored records
 
+## Optional features (only after the essentials pass testing)
+- **Round-Up Boost to Future Fund** (owner: Hegel): a fixed extra amount (e.g., $3) added to each purchase and sent to a simulated Future Fund tracking an S&P 500 index fund, with 3-year and 10-year projections at a stated hypothetical return. No real brokerage, no live market data.
+- Budget per category, savings goal with % progress, CSV export, date range filter.
+
 ## Stack
 HTML, CSS, JavaScript · Node.js + Express · SQLite (file-backed). Money is stored as integer cents.
 
