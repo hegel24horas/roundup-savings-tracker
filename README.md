@@ -40,5 +40,26 @@ HTML, CSS, JavaScript · Node.js + Express · SQLite (file-backed). Money is sto
 ## Workflow
 Pull main, create a short feature branch per issue, open a PR, get it approved by the assigned reviewer, then merge. `node_modules` and `.env` are never committed.
 
-## Setup, run and testing
-Coming soon (will include `npm install`, schema/seed scripts, `npm start`, manual test checklist and known limitations).
+## Setup and run
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:3000. On the first run the app creates `data/app.db` from `db/schema.sql` and loads the fictional sample data from `db/seed.sql`. Data persists between restarts. To start over with fresh sample data: `npm run db:reset`, then `npm start`.
+
+## Project structure
+| Path | What it is | Owner |
+|---|---|---|
+| `src/server.js` | Express app, registers all routes | Hegel |
+| `src/db.js` | SQLite connection, creates tables, loads seed on first run | Hegel |
+| `src/money.js` | `parseAmountToCents()` and `roundupCents()`; use these, never float math | Hegel |
+| `src/routes/` | One file per feature (expenses, summary, budget) | Each owner |
+| `db/schema.sql` | Tables and integrity rules | Hegel |
+| `db/seed.sql` | Fictional sample data | Gena |
+| `public/` | Frontend (HTML, CSS, JS) | Gena, Dennis, Cristian |
+
+## Testing
+Manual test checklist, sample results and known limitations: coming as features are built.
