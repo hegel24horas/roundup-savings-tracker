@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Round-Up Savings Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #1f2937; }
+    h1 { margin-bottom: 4px; }
+    .muted { color: #6b7280; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+    td.num, th.num { text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>Round-Up Savings Tracker</h1>
+  <p class="muted">Starter page. Gena (Add Expense form), Dennis (dashboard) and Cristian (expense list) will replace this.</p>
+  <p id="status">Loading...</p>
+  <table>
+    <thead><tr><th>Date</th><th>Category</th><th class="num">Amount</th><th class="num">Round-up</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const money = (cents) => '$' + (cents / 100).toFixed(2);
+
+    async function load() {
+      const status = document.getElementById('status');
+      try {
+        const res = await fetch('/api/expenses');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const expenses = await res.json();
+        status.textContent = expenses.length ? expenses.length + ' expenses loaded from SQLite.' : 'No expenses yet.';
+        document.getElementById('rows').innerHTML = expenses.map((e) =>
+          `<tr><td>${e.expense_date}</td><td>${e.category}</td><td class="num">${money(e.amount_cents)}</td><td class="num">${money(e.roundup_cents)}</td></tr>`
+        ).join('');
+      } catch (err) {
+        status.textContent = 'Could not load expenses: ' + err.message;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

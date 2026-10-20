@@ -1,0 +1,20 @@
+{
+  "name": "roundup-savings-tracker",
+  "version": "0.1.0",
+  "description": "COP 5818 Final Project, Team 1: Round-Up Savings Expense Tracker",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "db:reset": "node src/reset-db.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^5.1.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
