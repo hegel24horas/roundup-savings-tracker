@@ -17,24 +17,24 @@ DELETE FROM expenses;
 INSERT INTO expenses (amount_cents, category, expense_date, note) VALUES
 (1247, 'Groceries', '2026-10-05', 'Weekly groceries'),
 (475, 'Food', '2026-10-06', 'Coffee'),
-(2800, 'Transport', '2026-10-07', 'Gas'),
+(2896, 'Transport', '2026-10-07', 'Gas'),
 (6850, 'Groceries', '2026-10-10', 'Supermarket shopping'),
-(1250, 'Food', '2026-10-11', 'Lunch'),
-(4500, 'Transport', '2026-10-12', 'Gas refill'),
-(8900, 'Bills', '2026-10-15', 'Electric bill'),
+(1276, 'Food', '2026-10-11', 'Lunch'),
+(4579, 'Transport', '2026-10-12', 'Gas refill'),
+(8959, 'Bills', '2026-10-15', 'Electric bill'),
 (1299, 'Other', '2026-10-17', 'Household supplies'),
 (2200, 'Food', '2026-10-19', 'Dinner'),
-(3500, 'Transport', '2026-10-22', 'Car maintenance'),
-(5200, 'Groceries', '2026-10-25', 'Weekly groceries'),
-(0, 'Other', '2026-10-28', 'Free community event'),
+(3529, 'Transport', '2026-10-22', 'Car maintenance'),
+(5236, 'Groceries', '2026-10-25', 'Weekly groceries'),
+(4575, 'Other', '2026-10-28', 'Sporting event'),
 (650, 'Food', '2026-11-02', 'Coffee and pastry'),
 (7450, 'Groceries', '2026-11-05', 'Monthly grocery shopping'),
-(3800, 'Transport', '2026-11-08', 'Gas refill'),
-(12500, 'Bills', '2026-11-10', 'Internet and phone'),
+(3846, 'Transport', '2026-11-08', 'Gas refill'),
+(12540, 'Bills', '2026-11-10', 'Internet and phone'),
 (1850, 'Food', '2026-11-12', 'Lunch with friends'),
-(2750, 'Other', '2026-11-15', 'Personal care'),
-(9600, 'Groceries', '2026-11-20', 'Weekly groceries'),
-(3200, 'Transport', '2026-11-24', 'Rideshare and transit');
+(2753, 'Other', '2026-11-15', 'Personal care'),
+(9623, 'Groceries', '2026-11-20', 'Weekly groceries'),
+(3233, 'Transport', '2026-11-24', 'Rideshare and transit');
 
 
 
