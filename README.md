@@ -28,14 +28,17 @@ HTML, CSS, JavaScript · Node.js + Express · SQLite (file-backed). Money is sto
 | Cristian Valencia | Expense list, PUT/DELETE endpoints, 404 handling, edit flow | Hegel |
 
 ## API contract (draft)
+Request bodies send money as a string in dollars (`"4.75"`); responses return integer cents (`475`). Broken JSON returns 400.
+
 | Method | Path | Success | Errors |
 |---|---|---|---|
 | GET | /api/expenses?month=YYYY-MM | 200 `[{id, amount_cents, roundup_cents, category, expense_date, note}]` | 400 bad month |
 | POST | /api/expenses | 201 `{id, amount_cents, roundup_cents, ...}` | 400 `{errors: {field: message}}` |
 | PUT | /api/expenses/:id | 200 updated row | 400, 404 |
 | DELETE | /api/expenses/:id | 204 | 404 |
-| GET | /api/summary?month=YYYY-MM | 200 `{spent_cents, savings_cents, cash_out_cents, budget_cents, remaining_cents}` | 400 |
-| PUT | /api/budget | 200 `{monthly_budget_cents}` | 400 |
+| GET | /api/summary?month=YYYY-MM (defaults to current month) | 200 `{month, expense_count, spent_cents, savings_cents, cash_out_cents, budget_cents, remaining_cents, over_budget}` | 400 bad month |
+| GET | /api/budget | 200 `{monthly_budget_cents}` | |
+| PUT | /api/budget, body `{"amount": "500.00"}` | 200 `{monthly_budget_cents}` | 400 `{errors: {amount}}` |
 
 ## Workflow
 Pull main, create a short feature branch per issue, open a PR, get it approved by the assigned reviewer, then merge. `node_modules` and `.env` are never committed.
