@@ -43,6 +43,13 @@ app.use('/api', (req, res) => {
 
 // Last-resort error handler: never crash, always answer JSON.
 app.use((err, req, res, next) => {
+  // Broken JSON in the request body is the client's mistake: answer 400.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ errors: { body: 'The request body is not valid JSON.' } });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ errors: { body: 'The request body is too large.' } });
+  }
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on the server' });
 });
