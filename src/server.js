@@ -33,8 +33,8 @@ app.get('/api/expenses', (req, res) => {
 // Routes added by each owner (uncomment as they are built):
 app.use('/api/expenses', require('./routes/expenses'));
 // (POST) + Cristian (PUT/DELETE)
-// app.use('/api/summary', require('./routes/summary'));     // Hegel
-// app.use('/api/budget', require('./routes/budget'));       // Hegel
+app.use('/api/summary', require('./routes/summary'));     // Hegel
+app.use('/api/budget', require('./routes/budget'));       // Hegel
 
 // Unknown API routes return JSON 404, not an HTML page.
 app.use('/api', (req, res) => {
