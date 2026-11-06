@@ -21,15 +21,6 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', expenses: row.expenses });
 });
 
-// Temporary read-only list so the frontend can start today.
-// Cristian will replace this with the full GET/PUT/DELETE routes.
-app.get('/api/expenses', (req, res) => {
-  const rows = db
-    .prepare('SELECT id, amount_cents, category, expense_date, note FROM expenses ORDER BY expense_date DESC, id DESC')
-    .all();
-  res.json(rows.map((r) => ({ ...r, roundup_cents: roundupCents(r.amount_cents) })));
-});
-
 // Routes added by each owner (uncomment as they are built):
 app.use('/api/expenses', require('./routes/expenses'));
 // (POST) + Cristian (PUT/DELETE)
