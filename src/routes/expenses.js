@@ -65,13 +65,16 @@ const listExpenses = db.prepare(`
 
 function validateExpenseFields(body, currentExpense = {}) {
   const errors = {};
-  const amountValue = body.amount ?? currentExpense.amount_cents;
   const categoryValue = body.category ?? currentExpense.category;
   const dateValue = body.date ?? currentExpense.expense_date;
   const noteValue = body.note ?? currentExpense.note;
 
-  const amountCents = parseAmountToCents(amountValue);
-  if (amountCents === null || amountCents > 1000000) {
+  // Only parse when the client sent an amount; the stored value is already
+  // in cents and must not be re-read as dollars.
+  const amountCents = body.amount === undefined
+    ? currentExpense.amount_cents
+    : parseAmountToCents(body.amount);
+  if (amountCents == null || amountCents > 1000000) {
     errors.amount =
       'Enter an amount from $0.01 to $10,000.00 with at most two decimal places.';
   }
