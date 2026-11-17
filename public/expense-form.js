@@ -1,6 +1,6 @@
 // Add Expense form logic (issue #7), used by add-expense.html.
 // Page design (HTML + CSS): Gena. Saving logic: Hegel.
-// Live round-up preview and per-field errors: Gena (see the TODOs below).
+// Live round-up preview and per-field errors: Gena.
 //
 // After a successful save it dispatches `expenses-changed` on `document`,
 // the same event the dashboard (#15) and the expense list (#17) listen to.
@@ -35,30 +35,63 @@ function setStatus(text, kind) {
   else delete statusBox.dataset.kind;
 }
 
-// ---------- TODO (Gena): live round-up preview ----------
-// Runs every time the amount changes. Update `preview` to show the round-up
-// the user will save:
-//   "4.75"  -> "Round-up: $0.25"
-//   "28.00" -> "Round-up: $0.00"
-//   "" or "abc" -> "Round-up: $0.00" and preview.dataset.state = 'empty'
-// Tips:
-//   - Work in cents: "4.75" -> 475 (careful, do not do 4.75 * 100).
-//   - Same rule as the server: roundup = (100 - cents % 100) % 100
-//   - formatCents(25) already returns "$0.25".
-function updateRoundupPreview() {
-  preview.textContent = 'Round-up: $0.00';
-  preview.dataset.state = 'empty';
+// ---------- Live round-up preview ----------
+// "4.75" -> 475, "4.7" -> 470, "4" -> 400. Anything else -> null.
+// Splits the text into dollars and cents instead of multiplying by 100,
+// so there are no float rounding problems.
+function amountToCents(text) {
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text.trim());
+  if (!match) return null;
+  const dollars = Number(match[1]);
+  const cents = Number((match[2] || '').padEnd(2, '0'));
+  return dollars * 100 + cents;
 }
 
-// ---------- TODO (Gena): show each error under its field ----------
+// Runs every time the amount changes.
+//   "4.75"  -> "Round-up: $0.25"
+//   "28.00" -> "Round-up: $0.00"
+//   "" or "abc" -> "Round-up: $0.00" with preview.dataset.state = 'empty'
+function updateRoundupPreview() {
+  const cents = amountToCents(amountInput.value);
+
+  if (cents === null || cents === 0) {
+    preview.textContent = 'Round-up: $0.00';
+    preview.dataset.state = 'empty';
+    return;
+  }
+
+  // Same rule as the server.
+  const roundup = (100 - cents % 100) % 100;
+  preview.textContent = `Round-up: ${formatCents(roundup)}`;
+  delete preview.dataset.state;
+}
+
+// ---------- Show each error under its field ----------
 // `errors` is what the API returns with a 400, for example:
 //   { amount: "Enter an amount from $0.01 ...", date: "Enter a real date ..." }
-// For each key, put the message in its <p id="KEY-error"> and set
-// aria-invalid="true" on the input (your CSS already turns its border red).
-// clearFieldErrors() below already resets everything before each submit.
+// Each message goes in its <p id="KEY-error"> and the input gets
+// aria-invalid="true" (the CSS turns its border red).
 function showFieldErrors(errors) {
-  // Temporary: one general message until per-field errors are in place.
-  setStatus(Object.values(errors).join(' '), 'error');
+  const otherMessages = [];
+  let firstInvalid = null;
+
+  for (const [name, message] of Object.entries(errors)) {
+    const input = FIELDS[name];
+    const errorBox = document.getElementById(`${name}-error`);
+
+    // An error for a field this form doesn't have: show it in the status box.
+    if (!input || !errorBox) {
+      otherMessages.push(message);
+      continue;
+    }
+
+    errorBox.textContent = message;
+    input.setAttribute('aria-invalid', 'true');
+    if (!firstInvalid) firstInvalid = input;
+  }
+
+  if (otherMessages.length) setStatus(otherMessages.join(' '), 'error');
+  if (firstInvalid) firstInvalid.focus();
 }
 
 function clearFieldErrors() {
