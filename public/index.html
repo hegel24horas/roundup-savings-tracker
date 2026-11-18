@@ -1,24 +1,132 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Round-Up Savings Tracker</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #1f2937; }
-    h1 { margin-bottom: 4px; }
-    .muted { color: #6b7280; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
-    td.num, th.num { text-align: right; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #1f2937;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+    }
+
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .dashboard-card {
+      padding: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    .dashboard-card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .dashboard-card p {
+      margin: 8px 0 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .over-budget {
+      color: #b91c1c;
+    }
+
+    @media (max-width: 480px) {
+      .dashboard-cards {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
   <h1>Round-Up Savings Tracker</h1>
-  <p class="muted">Starter page. Gena (Add Expense form), Dennis (dashboard) and Cristian (expense list) will replace this.</p>
+  <p class="muted">Starter page. Gena (Add Expense form), Dennis (dashboard) and Cristian (expense list) will replace
+    this.</p>
+  <section aria-labelledby="dashboard-heading">
+    <h2 id="dashboard-heading">Monthly dashboard</h2>
+
+    <label for="dashboard-month">Select month</label>
+    <input type="month" id="dashboard-month" min="0001-01" max="9999-12" required>
+
+    <p id="dashboard-status" role="status" aria-live="polite">
+      Loading dashboard...
+    </p>
+
+    <div class="dashboard-cards">
+      <article class="dashboard-card">
+        <h3>Total spent</h3>
+        <p id="dashboard-spent">—</p>
+      </article>
+
+      <article class="dashboard-card">
+        <h3>Round-up savings</h3>
+        <p id="dashboard-savings">—</p>
+      </article>
+
+      <article class="dashboard-card">
+        <h3>Total cash out</h3>
+        <p id="dashboard-cash-out">—</p>
+      </article>
+
+      <article class="dashboard-card">
+        <h3>Budget remaining</h3>
+        <p id="dashboard-remaining">—</p>
+      </article>
+    </div>
+
+    <p class="muted">
+      Budget remaining subtracts spending only. Round-up savings
+      are shown separately.
+    </p>
+  </section>
   <p id="status">Loading...</p>
   <table>
-    <thead><tr><th>Date</th><th>Category</th><th class="num">Amount</th><th class="num">Round-up</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th class="num">Amount</th>
+        <th class="num">Round-up</th>
+      </tr>
+    </thead>
     <tbody id="rows"></tbody>
   </table>
 
@@ -41,5 +149,7 @@
     }
     load();
   </script>
+
+  <script src="/dashboard.js"></script>
 </body>
 </html>
