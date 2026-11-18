@@ -3,6 +3,7 @@ const { db } = require('../db');
 const { parseAmountToCents, roundupCents } = require('../money');
 
 const router = express.Router();
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const categories = new Set([
   'Food',
@@ -11,6 +12,13 @@ const categories = new Set([
   'Bills',
   'Other'
 ]);
+
+function serializeExpense(expense) {
+  return {
+    ...expense,
+    roundup_cents: roundupCents(expense.amount_cents)
+  };
+}
 
 // Check both the format and whether the calendar date exists.
 function isValidDate(value) {
@@ -31,11 +39,83 @@ const insertExpense = db.prepare(`
   VALUES (?, ?, ?, ?)
 `);
 
+const updateExpense = db.prepare(`
+  UPDATE expenses
+  SET amount_cents = ?, category = ?, expense_date = ?, note = ?
+  WHERE id = ?
+`);
+
+const deleteExpense = db.prepare(`
+  DELETE FROM expenses
+  WHERE id = ?
+`);
+
 const findExpense = db.prepare(`
   SELECT id, amount_cents, category, expense_date, note
   FROM expenses
   WHERE id = ?
 `);
+
+const listExpenses = db.prepare(`
+  SELECT id, amount_cents, category, expense_date, note
+  FROM expenses
+  WHERE (? IS NULL OR strftime('%Y-%m', expense_date) = ?)
+  ORDER BY expense_date DESC, id DESC
+`);
+
+function validateExpenseFields(body, currentExpense = {}) {
+  const errors = {};
+  const categoryValue = body.category ?? currentExpense.category;
+  const dateValue = body.date ?? currentExpense.expense_date;
+  const noteValue = body.note ?? currentExpense.note;
+
+  // Only parse when the client sent an amount; the stored value is already
+  // in cents and must not be re-read as dollars.
+  const amountCents = body.amount === undefined
+    ? currentExpense.amount_cents
+    : parseAmountToCents(body.amount);
+  if (amountCents == null || amountCents > 1000000) {
+    errors.amount =
+      'Enter an amount from $0.01 to $10,000.00 with at most two decimal places.';
+  }
+
+  if (!categories.has(categoryValue)) {
+    errors.category =
+      'Choose Food, Groceries, Transport, Bills, or Other.';
+  }
+
+  if (!isValidDate(dateValue)) {
+    errors.date = 'Enter a real date in YYYY-MM-DD format.';
+  }
+
+  if (noteValue !== undefined && noteValue !== null && typeof noteValue !== 'string') {
+    errors.note = 'Note must be text.';
+  }
+
+  return {
+    errors,
+    amountCents,
+    categoryValue,
+    dateValue,
+    noteValue
+  };
+}
+
+router.get('/', (req, res) => {
+  const month = req.query.month;
+
+  if (month !== undefined && (Array.isArray(month) || typeof month !== 'string' || !MONTH_PATTERN.test(month))) {
+    return res.status(400).json({
+      errors: { month: 'Use the format YYYY-MM, for example 2026-10.' }
+    });
+  }
+
+  const rows = month === undefined
+    ? db.prepare('SELECT id, amount_cents, category, expense_date, note FROM expenses ORDER BY expense_date DESC, id DESC').all()
+    : listExpenses.all(month, month);
+
+  return res.json(rows.map(serializeExpense));
+});
 
 router.post('/', (req, res) => {
   const body = req.body;
@@ -46,52 +126,76 @@ router.post('/', (req, res) => {
     });
   }
 
-  const errors = {};
-  const amountCents = parseAmountToCents(body.amount);
+  const { errors, amountCents, categoryValue, dateValue, noteValue } = validateExpenseFields(body);
 
-  if (amountCents === null || amountCents > 1000000) {
-    errors.amount =
-      'Enter an amount from $0.01 to $10,000.00 with at most two decimal places.';
-  }
-
-  if (!categories.has(body.category)) {
-    errors.category =
-      'Choose Food, Groceries, Transport, Bills, or Other.';
-  }
-
-  if (!isValidDate(body.date)) {
-    errors.date = 'Enter a real date in YYYY-MM-DD format.';
-  }
-
-  if (
-    body.note !== undefined &&
-    body.note !== null &&
-    typeof body.note !== 'string'
-  ) {
-    errors.note = 'Note must be text.';
-  }
-
-  // Validate everything before writing to the database.
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ errors });
   }
 
-  const note =
-    typeof body.note === 'string' ? body.note.trim() : null;
+  const note = typeof noteValue === 'string' ? noteValue.trim() : null;
 
   const result = insertExpense.run(
     amountCents,
-    body.category,
-    body.date,
+    categoryValue,
+    dateValue,
     note
   );
 
   const expense = findExpense.get(result.lastInsertRowid);
 
-  return res.status(201).json({
-    ...expense,
-    roundup_cents: roundupCents(expense.amount_cents)
-  });
+  return res.status(201).json(serializeExpense(expense));
+});
+
+router.put('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const currentExpense = findExpense.get(id);
+
+  if (!Number.isInteger(id) || id <= 0 || !currentExpense) {
+    return res.status(404).json({ error: 'Expense not found' });
+  }
+
+  const body = req.body;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({
+      errors: { body: 'Send an expense as a JSON object.' }
+    });
+  }
+
+  const { errors, amountCents, categoryValue, dateValue, noteValue } = validateExpenseFields(body, currentExpense);
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors });
+  }
+
+  const note = noteValue === undefined ? currentExpense.note : (typeof noteValue === 'string' ? noteValue.trim() : null);
+
+  updateExpense.run(
+    amountCents,
+    categoryValue,
+    dateValue,
+    note,
+    id
+  );
+
+  const updatedExpense = findExpense.get(id);
+  return res.json(serializeExpense(updatedExpense));
+});
+
+router.delete('/:id', (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(404).json({ error: 'Expense not found' });
+  }
+
+  const existingExpense = findExpense.get(id);
+  if (!existingExpense) {
+    return res.status(404).json({ error: 'Expense not found' });
+  }
+
+  deleteExpense.run(id);
+  return res.status(204).end();
 });
 
 module.exports = router;
