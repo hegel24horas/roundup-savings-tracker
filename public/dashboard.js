@@ -1,5 +1,5 @@
 (() => {
-  const monthInput = document.getElementById('dashboard-month');
+  const monthInput = document.getElementById('month');
   const status = document.getElementById('dashboard-status');
 
   const cards = {
