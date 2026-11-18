@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add expense</title>
+  <link rel="stylesheet" href="expense-form.css">
+  <script type="module" src="expense-form.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Add expense</h1>
+
+    <form id="expense-form" novalidate>
+      <div class="field field--amount">
+        <label for="amount">Amount</label>
+        <div class="amount-wrap">
+          <span class="currency" aria-hidden="true">$</span>
+          <input id="amount" name="amount" type="text" inputmode="decimal"
+                 autocomplete="off" placeholder="0.00"
+                 aria-describedby="roundup-preview amount-error">
+        </div>
+        <p id="roundup-preview" class="roundup" aria-live="polite">Round-up: $0.00</p>
+        <p id="amount-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" aria-describedby="category-error">
+          <option>Food</option>
+          <option>Groceries</option>
+          <option>Transport</option>
+          <option>Bills</option>
+          <option>Other</option>
+        </select>
+        <p id="category-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" aria-describedby="date-error">
+        <p id="date-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="note">Note <span class="optional">(optional)</span></label>
+        <input id="note" name="note" type="text" maxlength="200" aria-describedby="note-error">
+        <p id="note-error" class="error" role="alert"></p>
+      </div>
+
+      <button type="submit">Save expense</button>
+      <p id="form-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</body>
+</html>
