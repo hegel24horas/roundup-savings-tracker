@@ -90,3 +90,14 @@ button:disabled { opacity: .6; cursor: progress; }
 .status:empty { display: none; }
 .status[data-kind="success"] { color: var(--ok); }
 .status[data-kind="error"] { color: var(--error); }
+
+/* Link back to the dashboard (index.html) */
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+.back-link:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }

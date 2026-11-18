@@ -40,6 +40,47 @@
       text-align: right;
     }
 
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* Page header: title, month selector and link to the Add Expense form */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .month-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .button-link {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: #1f2937;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .button-link:focus-visible {
+      outline: 3px solid #a8720f;
+      outline-offset: 2px;
+    }
+
+    /* Dashboard (Dennis) */
     .dashboard-cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -68,8 +109,24 @@
       color: #b91c1c;
     }
 
+    /* Expense list (Cristian) */
+    .expense-table-wrap { overflow-x: auto; }
+    td.actions { white-space: nowrap; text-align: right; }
+    td.actions button + button { margin-left: 4px; }
+    button.danger { color: #b91c1c; }
+    .empty-state { padding: 24px; margin-top: 16px; border: 1px dashed #d1d5db; border-radius: 8px; text-align: center; }
+    tr.editing td { background: #f9fafb; }
+    .edit-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+    .edit-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
+    .edit-form input, .edit-form select { font: inherit; padding: 4px; min-width: 0; }
+    .edit-form .wide { grid-column: 1 / -1; }
+    .edit-form .actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .field-errors { grid-column: 1 / -1; margin: 0; color: #b91c1c; }
+    .field-errors:empty { display: none; }
+
     @media (max-width: 480px) {
-      .dashboard-cards {
+      .dashboard-cards,
+      .edit-form {
         grid-template-columns: 1fr;
       }
     }
@@ -78,13 +135,19 @@
 
 <body>
   <h1>Round-Up Savings Tracker</h1>
-  <p class="muted">Starter page. Gena (Add Expense form), Dennis (dashboard) and Cristian (expense list) will replace
-    this.</p>
+  <p class="muted">Every expense is rounded up to the next dollar and the difference is saved.</p>
+
+  <!-- One month selector shared by the dashboard and the expense list. -->
+  <div class="page-header">
+    <div class="month-picker">
+      <label for="month">Month</label>
+      <input type="month" id="month" min="0001-01" max="9999-12" required>
+    </div>
+    <a class="button-link" href="/add-expense.html">+ Add expense</a>
+  </div>
+
   <section aria-labelledby="dashboard-heading">
     <h2 id="dashboard-heading">Monthly dashboard</h2>
-
-    <label for="dashboard-month">Select month</label>
-    <input type="month" id="dashboard-month" min="0001-01" max="9999-12" required>
 
     <p id="dashboard-status" role="status" aria-live="polite">
       Loading dashboard...
@@ -117,39 +180,32 @@
       are shown separately.
     </p>
   </section>
-  <p id="status">Loading...</p>
-  <table>
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Category</th>
-        <th class="num">Amount</th>
-        <th class="num">Round-up</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
 
-  <script>
-    const money = (cents) => '$' + (cents / 100).toFixed(2);
+  <section aria-labelledby="expense-heading">
+    <h2 id="expense-heading">Expenses</h2>
 
-    async function load() {
-      const status = document.getElementById('status');
-      try {
-        const res = await fetch('/api/expenses');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const expenses = await res.json();
-        status.textContent = expenses.length ? expenses.length + ' expenses loaded from SQLite.' : 'No expenses yet.';
-        document.getElementById('rows').innerHTML = expenses.map((e) =>
-          `<tr><td>${e.expense_date}</td><td>${e.category}</td><td class="num">${money(e.amount_cents)}</td><td class="num">${money(e.roundup_cents)}</td></tr>`
-        ).join('');
-      } catch (err) {
-        status.textContent = 'Could not load expenses: ' + err.message;
-      }
-    }
-    load();
-  </script>
+    <p id="expense-status" role="status" aria-live="polite"></p>
+
+    <div class="expense-table-wrap">
+      <table id="expense-table" hidden>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Note</th>
+            <th class="num">Amount</th>
+            <th class="num">Round-up</th>
+            <th><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="expense-rows"></tbody>
+      </table>
+    </div>
+
+    <p id="expense-empty" class="empty-state muted" hidden>No expenses for this month.</p>
+  </section>
 
   <script src="/dashboard.js"></script>
+  <script src="/expenses.js"></script>
 </body>
 </html>
