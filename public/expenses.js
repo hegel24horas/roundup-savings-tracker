@@ -4,7 +4,7 @@
 (() => {
   const CATEGORIES = ['Food', 'Groceries', 'Transport', 'Bills', 'Other'];
 
-  const monthInput = document.getElementById('expense-month');
+  const monthInput = document.getElementById('month');
   const status = document.getElementById('expense-status');
   const table = document.getElementById('expense-table');
   const rows = document.getElementById('expense-rows');
