@@ -94,6 +94,7 @@
 
   // Other features can request a refresh after saving or deleting an expense.
   document.addEventListener('expenses-changed', loadDashboard);
+  document.addEventListener('budget-changed', loadDashboard);
 
   loadDashboard();
 })();
