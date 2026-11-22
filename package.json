@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "db:reset": "node src/reset-db.js"
+    "db:reset": "node src/reset-db.js",
+    "test": "node tests/expenses-api.test.js"
   },
   "engines": {
     "node": ">=20"
