@@ -80,6 +80,54 @@
       outline-offset: 2px;
     }
 
+    /* Monthly budget form (Hegel) */
+    .budget-form {
+      margin: 0 0 16px;
+    }
+
+    .budget-form label {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .budget-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .budget-row input {
+      font: inherit;
+      width: 9rem;
+      padding: 6px 8px;
+    }
+
+    .budget-row input[aria-invalid="true"] {
+      border-color: #b91c1c;
+    }
+
+    .budget-row button {
+      font: inherit;
+      padding: 6px 12px;
+    }
+
+    .budget-status {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+    }
+
+    .budget-status:empty {
+      display: none;
+    }
+
+    .budget-status.error {
+      color: #b91c1c;
+    }
+
+    .budget-status.success {
+      color: #15803d;
+    }
+
     /* Dashboard (Dennis) */
     .dashboard-cards {
       display: grid;
@@ -149,6 +197,17 @@
   <section aria-labelledby="dashboard-heading">
     <h2 id="dashboard-heading">Monthly dashboard</h2>
 
+    <form id="budget-form" class="budget-form" novalidate>
+      <label for="budget-amount">Monthly budget <span class="muted">(applies to every month)</span></label>
+      <div class="budget-row">
+        <span aria-hidden="true">$</span>
+        <input id="budget-amount" name="amount" type="text" inputmode="decimal"
+               autocomplete="off" placeholder="500.00" aria-describedby="budget-status">
+        <button type="submit">Save budget</button>
+      </div>
+      <p id="budget-status" class="budget-status" role="status" aria-live="polite"></p>
+    </form>
+
     <p id="dashboard-status" role="status" aria-live="polite">
       Loading dashboard...
     </p>
@@ -206,6 +265,7 @@
   </section>
 
   <script src="/dashboard.js"></script>
+  <script src="/budget.js"></script>
   <script src="/expenses.js"></script>
 </body>
 </html>
